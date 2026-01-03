@@ -28,6 +28,24 @@ mHC (Ours):            x_{l+1} = P_M(H_l^res) @ x_l + H_l^post.T @ F(H_l^pre @ x
                        where P_M projects onto doubly stochastic manifold
 ```
 
+## Analysis Results
+
+The following visualization shows the mHC parameter analysis after a **short 10-minute test training session**:
+
+![mHC Model Analysis](mhc_analysis.png)
+
+**Key observations from this minimal training run:**
+- **H_res matrices** remain close to identity (diagonal pattern visible in top heatmaps)
+- **Alpha gating values** show minor fluctuations around the init value of 0.01
+- **H_pre weights** stay uniform at 0.25 (equal stream contributions)
+- **H_post weights** show tiny variations around 1.0
+- **Identity distance** is near zero (1e-9 scale) - streams haven't diverged yet
+
+With longer training, we would expect:
+- H_res matrices to develop off-diagonal mixing patterns
+- Streams to specialize and diverge (lower cross-stream similarity)
+- Alpha values to increase as dynamic coefficients become more important
+
 ## Documentation
 
 - **[SPEC.md](SPEC.md)** - Complete technical specification with all implementation details
@@ -76,6 +94,46 @@ python scripts/train_mhc.py \
     --output_dir ./output \
     --learning_rate 8.6e-4
 ```
+
+## Analysis Scripts
+
+After training, you can analyze the mHC model's learned parameters:
+
+### Visualize Stream Transformations
+```bash
+# Summary of parameter drift across all layers + detailed view
+python -m scripts.visualize_streams --mhc ./path/to/trained/model
+
+# Analyze a specific layer
+python -m scripts.visualize_streams --mhc ./path/to/trained/model --layer 14
+```
+
+### Full Parameter Analysis
+```bash
+# Analyze alpha values, H_res matrices, and training drift
+python -m scripts.analyze_mhc --mhc ./path/to/trained/model --layers 4
+```
+
+### Generate Matplotlib Visualization
+```bash
+# Create mhc_analysis.png with heatmaps and graphs
+python -m scripts.plot_mhc --mhc ./path/to/trained/model
+
+# ASCII output (no matplotlib required)
+python -m scripts.plot_mhc --mhc ./path/to/trained/model --ascii
+```
+
+### Compare Generation
+```bash
+# Compare text generation between original and mHC model
+python -m scripts.compare_generation --mhc ./path/to/trained/model
+```
+
+**What to look for after training:**
+- **H_res identity distance > 0**: Streams are mixing!
+- **Alpha values changing from 0.01**: Dynamic coefficients matter
+- **H_pre not uniform [0.25]*4**: Some streams contribute more
+- **Cross-stream similarity < 1.0**: Streams have specialized
 
 ## Base Model Specifications
 

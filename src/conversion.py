@@ -380,6 +380,7 @@ def load_mhc_model(
     model_path: str,
     device: str = "cpu",
     torch_dtype: torch.dtype = torch.bfloat16,
+    base_model: str = "Qwen/Qwen3-0.6B",
 ) -> Tuple[Qwen3MHCForCausalLM, Any]:
     """Load a saved mHC model.
     
@@ -387,6 +388,7 @@ def load_mhc_model(
         model_path: Path to saved model.
         device: Device to load to.
         torch_dtype: Data type for weights.
+        base_model: Base model to load tokenizer from (mHC models don't have their own tokenizer).
         
     Returns:
         Tuple of (model, tokenizer).
@@ -397,7 +399,10 @@ def load_mhc_model(
         device_map=device,
     )
     
-    tokenizer = AutoTokenizer.from_pretrained(model_path)
+    # Load tokenizer from base model since mHC uses same tokenizer
+    tokenizer = AutoTokenizer.from_pretrained(base_model)
+    if tokenizer.pad_token is None:
+        tokenizer.pad_token = tokenizer.eos_token
     
     return model, tokenizer
 
